@@ -3,3 +3,5 @@ site/data/
 out/
 node_modules/
 site/find-distant-solar-system-object.zip
+site/data
+__pycache__/
