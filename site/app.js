@@ -340,6 +340,7 @@ $('presets').onclick = e => {
   document.querySelectorAll('#presets button').forEach(x => x.classList.toggle('on', x === b));
 };
 
+$('huntcta').onclick = () => { document.querySelector('#tabs button[data-t=hunt]').click(); $('panel').classList.add('open'); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('show', p.id === 'p-' + b.dataset.t));

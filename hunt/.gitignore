@@ -1,0 +1,6 @@
+data/raw/
+out/
+scratch/
+.venv/
+data/proposal_pi.csv
+data/target_fieldnights.csv

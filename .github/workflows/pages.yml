@@ -28,6 +28,8 @@ jobs:
       - name: Accepted candidates
         env: { GH_TOKEN: "${{ github.token }}" }
         run: node tools/export_candidates.js site/data
+      - name: Skill download
+        run: cd skills && zip -r ../site/find-distant-solar-system-object.zip find-distant-solar-system-object
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:

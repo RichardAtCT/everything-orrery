@@ -66,6 +66,12 @@ label{display:block}
 table{border-collapse:collapse;width:100%;font-size:13px}
 td,th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums}
 th{color:var(--mute);font-weight:500}
+#huntcta{position:fixed;right:16px;top:16px;z-index:4;box-shadow:0 4px 18px rgba(0,0,0,.45);min-height:34px;background:var(--acc);color:#14141f;border:0;border-radius:999px;padding:7px 14px;font:600 13px Sora,Inter,sans-serif;cursor:pointer}
+#huntcta:hover{filter:brightness(1.08)}
+.skillcard{border:1px solid rgba(255,225,77,.35);background:rgba(255,225,77,.05);border-radius:12px;padding:10px 12px;margin:8px 0 14px}
+.skillcard ol{padding-left:18px;margin:6px 0}.skillcard li{margin:4px 0;font-size:13px}
+a.btn{display:inline-block;text-decoration:none;padding:6px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);color:var(--ink);font-size:13px;margin-right:6px}
+a.btn.on{background:var(--acc);color:#14141f;border-color:var(--acc);font-weight:600}
 .note{border-left:3px solid var(--acc);padding:6px 10px;background:rgba(255,225,77,.06);border-radius:0 8px 8px 0;font-size:13px;margin:10px 0}
 .warn{border-left-color:var(--hot);background:rgba(255,107,91,.08)}
 #info{position:fixed;right:16px;top:14px;z-index:4;width:330px;max-height:calc(100% - 110px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:none;backdrop-filter:blur(8px)}
@@ -103,6 +109,7 @@ th{color:var(--mute);font-weight:500}
   #bar #view{padding:6px 8px}
   #menu{display:inline-block}
   #head{left:10px;top:10px;max-width:calc(100vw - 20px)}
+  #huntcta{top:auto;bottom:128px;right:10px}
   #info{left:8px;right:8px;width:auto;top:auto;bottom:70px;max-height:52vh}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -115,6 +122,7 @@ th{color:var(--mute);font-weight:500}
   <h1>Everything Orrery</h1>
   <p id="sub">Every known asteroid, comet and trans-Neptunian object, from the Minor Planet Center catalogue.</p>
 </div>
+<button id="huntcta">✦ Hunt for a new one with Claude</button>
 <div id="load"><div id="loadt">Loading orbits</div><div class="b"><i id="loadb"></i></div><small id="loadn"></small></div>
 
 <aside id="panel" aria-label="Controls">
@@ -122,7 +130,7 @@ th{color:var(--mute);font-weight:500}
     <button data-t="explore" class="on">Explore</button>
     <button data-t="find">Find</button>
     <button data-t="cands">Candidates</button>
-    <button data-t="hunt">Hunt</button>
+    <button data-t="hunt">Hunt ✦</button>
   </nav>
 
   <section class="pane show" id="p-explore">
@@ -193,7 +201,19 @@ th{color:var(--mute);font-weight:500}
   </section>
 
   <section class="pane" id="p-hunt">
-    <h2>Find your own</h2>
+    <h2>Hunt with Claude</h2>
+    <div class="skillcard">
+      <p>A free <b>Claude skill</b> walks you through a real search of public telescope archives for faint, distant bodies beyond Neptune: choose a field, run the shift-and-stack pipeline, check every detection against known objects, and write up what is left as a lead.</p>
+      <p class="row"><a class="btn on" id="skillzip" href="find-distant-solar-system-object.zip" download>Download the skill (.zip)</a><a class="btn" href="https://github.com/RichardAtCT/everything-orrery/blob/main/skills/find-distant-solar-system-object/SKILL.md">Read it on GitHub</a></p>
+      <h3>Install</h3>
+      <ol>
+        <li><b>Claude Code</b> (best: the pipeline needs internet access, several CPU cores and ~20 GB of disk): unzip into <code>~/.claude/skills/</code>, so you have <code>~/.claude/skills/find-distant-solar-system-object/SKILL.md</code>.</li>
+        <li><b>Claude app</b>: Customize &gt; Skills &gt; upload the .zip (needs code execution switched on). Claude's sandbox may not reach the image archive, so use it to plan and check, and run the pipeline on your own computer.</li>
+      </ol>
+      <p>Then ask Claude: <i>"Help me search an archive field for a distant Solar System object."</i> It starts with a test field where known objects should come back.</p>
+      <p><small>Honest odds: most fields turn up only known objects. Anything unmatched is a lead, not a discovery, until the Minor Planet Center says otherwise. Pipeline code: <a href="https://github.com/RichardAtCT/everything-orrery/tree/main/hunt">hunt/</a> (MIT).</small></p>
+    </div>
+    <h3>Find your own: how it works</h3>
     <p>Most new distant objects are too faint to see in any single exposure. <b>Shift-and-stack</b> fixes that: you take many exposures of one field from archive data, shift each one along a guessed motion, and add them. Stars smear out, while a body moving at that rate builds up into a point.</p>
     <h3>The method, step by step</h3>
     <ol id="steps"></ol>
@@ -202,7 +222,6 @@ th{color:var(--mute);font-weight:500}
     <div class="note">Expect to find known objects first. That is the proof that your pipeline works. Check every detection here with <b>Is it known?</b> and with the MPC's MPChecker before calling it new.</div>
     <h3>Route to a real discovery</h3>
     <p>Only the Minor Planet Center designates new objects. Report astrometry in ADES or 80-column format through the MPC's submission service: <a href="https://docs.minorplanetcenter.net/mpc-ops-docs/astrometry/getting-started/">MPC astrometry guide</a> and <a href="https://minorplanetcenter.net/iau/info/TechInfo.html">submission info</a>. Most archival single-night tracklets will not be accepted alone. You need detections on two or more nights.</p>
-    <p><small>The pipeline behind this page's method is open source (MIT) in <a href="https://github.com/RichardAtCT/bm-search">bm-search</a> on GitHub.</small></p>
   </section>
 </aside>
 
