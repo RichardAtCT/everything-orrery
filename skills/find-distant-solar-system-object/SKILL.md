@@ -41,7 +41,7 @@ Skip programs whose PI already searched them for TNOs (DES, DEEP, and similar). 
 
 Build an exposure index with the NOIRLab Astro Data Archive API (POST JSON to `https://astroarchive.noirlab.edu/api/adv_search/find/?rectype=file&limit=5000`, `outfields` md5sum, archive_filename, ra_center, dec_center, ifilter, exposure, dateobs_center, caldat, proposal, release_date; `search` [["instrument","decam"],["proc_type","instcal"],["ra_center",lo,hi],["dec_center",lo,hi]]). `python src/build_index.py TAG RA_MIN RA_MAX DEC_MIN DEC_MAX` does this and caches the answer as `data/raw/decam_instcal_TAG.parquet` with the query and a timestamp (never re-queried unless `--refresh`); it prints the longest single-night sequences in the box. Keep boxes to a few degrees, or it hits `--limit`. `python src/targets.py` then ranks every cached field-night by predicted stack depth (and looks up each program's PI, so known TNO programs can be skipped).
 
-Pilot / truth field (tested): `python src/build_index.py walker 176.8 177.8 -18.8 -17.8`, then `python src/run_field.py walker 177.32 -18.33 i 2017-03-19,2017-03-20,2017-03-21 --dmin 30 --ccds 20-23` for a quick 4-CCD check (full field: leave out `--ccds`). The full field recovers known TNOs 2014 FJ70 and 2013 SM102 blind; stack depth about i 25.7.
+Pilot / truth field (tested): `python src/build_index.py walker 176.8 177.8 -18.8 -17.8`, then a quick check of one night and two CCDs: `python src/run_field.py walker 177.32 -18.33 i 2017-03-20 --dmin 30 --ccds 20-21 --workers 2` and `python src/summary.py walker`. Tested from a fresh clone: ~30 min (mostly downloading one night, ~12 GB, deleted afterwards), 5-sigma stack depth about i 25.9, 50% of fakes recovered at i ~26. For the full field use all three nights and leave out `--ccds` (several hours). The full field recovers known TNOs 2014 FJ70 and 2013 SM102 blind; stack depth about i 25.7.
 
 ## 2. Run the tracker
 
@@ -49,7 +49,7 @@ Pilot / truth field (tested): `python src/build_index.py walker 176.8 177.8 -18.
 python src/run_field.py FIELD RA DEC BAND NIGHT1,NIGHT2,NIGHT3 --workers 3 --dmin 30
 ```
 
-- Downloads whole exposures (`/api/retrieve/<md5>/`, about 8 parallel; per-HDU downloads are slow) into scratch, about 5-9 GB per night. Delete scratch after each night.
+- Downloads whole exposures (`/api/retrieve/<md5>/`, about 8 parallel; per-HDU downloads are slow) into scratch, about 5-12 GB per night. Delete scratch after each night.
 - Per CCD-night: align, build the static template from the EARLIEST and LATEST frames (a slow mover sits in a plain median), subtract, mask, inject ~25 fake movers, shift-and-stack over a rate lattice for 30-1000 au, keep 5-sigma peaks.
 - Dithered programs need neighbouring CCDs per exposure. Budget about 1 CCD-night per minute on 4 cores; a 3-night field of 61 CCDs takes ~3 h.
 - Use `--dmin 30` when you want known TNOs as a truth test; 50 for a sednoid-only search.
